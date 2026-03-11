@@ -6,6 +6,7 @@ public record CreateMembershipPlanRequest (
         String name,
         String description,
         BigDecimal price,
-        int billingCycleDays
+        int billingCycleDays,
+        String perks
 )
 {}

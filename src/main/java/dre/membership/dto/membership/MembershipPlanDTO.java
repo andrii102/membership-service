@@ -6,10 +6,11 @@ import java.math.BigDecimal;
 
 @Builder
 public record MembershipPlanDTO (
-        String id,
+        Long id,
         String name,
         String description,
         BigDecimal price,
-        int billingCycleDays
+        int billingCycleDays,
+        String perks
 )
 { }

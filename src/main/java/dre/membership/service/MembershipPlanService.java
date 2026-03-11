@@ -8,7 +8,7 @@ import java.util.List;
 public interface MembershipPlanService {
     MembershipPlanDTO createMembershipPlan(CreateMembershipPlanRequest request);
 
-    MembershipPlanDTO getMembershipPlanById(String id);
+    MembershipPlanDTO getMembershipPlanById(Long id);
 
     List<MembershipPlanDTO> getAllMembershipPlans();
 }

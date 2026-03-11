@@ -18,7 +18,7 @@ public class InMemoryStorage {
     private final List<Invoice> invoices = new ArrayList<>();
     private final List<PaymentHistory> paymentHistories = new ArrayList<>();
 
-    public User findUserById(String userId) {
+    public User findUserById(Long userId) {
         return users.stream()
                 .filter(user -> user.getId().equals(userId))
                 .findFirst()
@@ -46,28 +46,28 @@ public class InMemoryStorage {
                 .orElseThrow(() -> new EntityNotFound("User not found"));
     }
 
-    public MembershipPlan findPlanById(String planId) {
+    public MembershipPlan findPlanById(Long planId) {
         return plans.stream()
                 .filter(plan -> plan.getId().equals(planId))
                 .findFirst()
                 .orElseThrow(() -> new EntityNotFound("Membership plan not found"));
     }
 
-    public Membership findMembershipById(String membershipId) {
+    public Membership findMembershipById(Long membershipId) {
         return memberships.stream()
                 .filter(membership -> membership.getId().equals(membershipId))
                 .findFirst()
                 .orElseThrow(() -> new EntityNotFound("Membership not found"));
     }
 
-    public Invoice findInvoiceById(String invoiceId) {
+    public Invoice findInvoiceById(Long invoiceId) {
         return invoices.stream()
                 .filter(invoice -> invoice.getId().equals(invoiceId))
                 .findFirst()
                 .orElseThrow(() -> new EntityNotFound("Invoice not found"));
     }
 
-    public PaymentHistory findPaymentHistoryById(String paymentHistoryId) {
+    public PaymentHistory findPaymentHistoryById(Long paymentHistoryId) {
         return paymentHistories.stream()
                 .filter(paymentHistory -> paymentHistory.getId().equals(paymentHistoryId))
                 .findFirst()
@@ -92,6 +92,10 @@ public class InMemoryStorage {
 
     public void addPaymentHistory(PaymentHistory paymentHistory) {
         paymentHistories.add(paymentHistory);
+    }
+
+    public List<PaymentHistory> getAllPaymentHistories() {
+        return paymentHistories;
     }
 
 }

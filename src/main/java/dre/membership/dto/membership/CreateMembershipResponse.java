@@ -7,9 +7,9 @@ import java.time.LocalDateTime;
 
 @Builder
 public record CreateMembershipResponse(
-        String id,
-        String userId,
-        String membershipPlanId,
+        Long id,
+        Long userId,
+        Long membershipPlanId,
         MembershipStatus status,
         LocalDateTime startDate,
         LocalDateTime endDate,

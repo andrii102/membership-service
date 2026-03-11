@@ -5,7 +5,7 @@ import lombok.Builder;
 
 @Builder
 public record RegistrationResponse (
-        String id,
+        Long id,
         String email,
         String username,
         String firstName,

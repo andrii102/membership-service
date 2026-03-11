@@ -4,9 +4,9 @@ import dre.membership.dto.membership.CreateMembershipResponse;
 import dre.membership.dto.membership.MembershipDTO;
 
 public interface MembershipService {
-        CreateMembershipResponse createMembership(String userId, String planId);
-        MembershipDTO getMembershipById(String membershipId);
-        void cancelMembership(String membershipId);
-        void updateMembershipPlan(String membershipId, String newPlanId);
-        String getMembershipStatus(String membershipId);
+        CreateMembershipResponse createMembership(Long userId, Long planId);
+        MembershipDTO getMembershipById(Long membershipId);
+        void cancelMembership(Long membershipId);
+        void updateMembershipPlan(Long membershipId, Long newPlanId);
+        String getMembershipStatus(Long membershipId);
 }

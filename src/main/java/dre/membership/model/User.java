@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 @Data
 @Builder
 public class User {
-    private String id;
+    private Long id;
     private String username;
     private String email;
     private String password;
@@ -17,7 +17,8 @@ public class User {
     private String phoneNumber;
     private String accessCardId;
     private UserRole role;
-    private boolean active;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private String address; // Optional
+    private UserStatus status;
 }

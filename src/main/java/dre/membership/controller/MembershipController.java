@@ -18,13 +18,13 @@ public class MembershipController {
     private final MembershipService membershipService;
 
     @PostMapping
-    public ResponseEntity<CreateMembershipResponse> createMembership(String userId, String planId) {
+    public ResponseEntity<CreateMembershipResponse> createMembership(Long userId, Long planId) {
         CreateMembershipResponse responseBody = membershipService.createMembership(userId, planId);
         return ResponseEntity.status(HttpStatus.CREATED).body(responseBody);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<MembershipDTO> getMembershipById(@PathVariable String id) {
+    public ResponseEntity<MembershipDTO> getMembershipById(@PathVariable Long id) {
         MembershipDTO membership;
         try {
              membership = membershipService.getMembershipById(id);

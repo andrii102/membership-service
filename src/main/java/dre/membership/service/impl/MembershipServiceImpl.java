@@ -13,7 +13,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor(onConstructor_ = @Autowired)
@@ -22,12 +21,12 @@ public class MembershipServiceImpl implements MembershipService {
     private final InMemoryStorage storage;
 
     @Override
-    public CreateMembershipResponse createMembership(String userId, String planId) {
+    public CreateMembershipResponse createMembership(Long userId, Long planId) {
         User user = storage.findUserById(userId);
         MembershipPlan plan = storage.findPlanById(planId);
 
         Membership membership = Membership.builder()
-                .id(UUID.randomUUID().toString())
+                .id(System.currentTimeMillis())
                 .user(user)
                 .plan(plan)
                 .status(MembershipStatus.ACTIVE)
@@ -50,13 +49,13 @@ public class MembershipServiceImpl implements MembershipService {
     }
 
     @Override
-    public MembershipDTO getMembershipById(String membershipId) {
+    public MembershipDTO getMembershipById(Long membershipId) {
         Membership membership = storage.findMembershipById(membershipId);
 
         return MembershipDTO.builder()
                 .id(membership.getId())
-                .userId(membership.getUser().getId())
-                .planId(membership.getPlan().getId())
+                .user(membership.getUser())
+                .plan(membership.getPlan())
                 .status(membership.getStatus())
                 .startDate(membership.getStartDate())
                 .endDate(membership.getEndDate())
@@ -65,21 +64,21 @@ public class MembershipServiceImpl implements MembershipService {
     }
 
     @Override
-    public void cancelMembership(String membershipId) {
+    public void cancelMembership(Long membershipId) {
         Membership membership = storage.findMembershipById(membershipId);
         membership.setStatus(MembershipStatus.CANCELED);
         membership.setEndDate(LocalDateTime.now());
     }
 
     @Override
-    public void updateMembershipPlan(String membershipId, String newPlanId) {
+    public void updateMembershipPlan(Long membershipId, Long newPlanId) {
         Membership membership = storage.findMembershipById(membershipId);
         MembershipPlan newPlan = storage.findPlanById(newPlanId);
         membership.setPlan(newPlan);
     }
 
     @Override
-    public String getMembershipStatus(String membershipId) {
+    public String getMembershipStatus(Long membershipId) {
         return storage.findMembershipById(membershipId).getStatus().name();
     }
 }

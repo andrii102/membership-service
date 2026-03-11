@@ -11,7 +11,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.UUID;
 
 @Slf4j
 @Service
@@ -24,11 +23,12 @@ public class MembershipPlanServiceImpl implements MembershipPlanService {
     public MembershipPlanDTO createMembershipPlan(CreateMembershipPlanRequest request) {
         log.info("Creating new membership plan");
         MembershipPlan plan = MembershipPlan.builder()
-                .id(UUID.randomUUID().toString())
+                .id(System.currentTimeMillis())
                 .name(request.name())
                 .description(request.description())
                 .price(request.price())
                 .billingCycleDays(request.billingCycleDays())
+                .perks(request.perks())
                 .build();
         storage.addPlan(plan);
 
@@ -38,11 +38,12 @@ public class MembershipPlanServiceImpl implements MembershipPlanService {
                 .description(plan.getDescription())
                 .price(plan.getPrice())
                 .billingCycleDays(plan.getBillingCycleDays())
+                .perks(plan.getPerks())
                 .build();
     }
 
     @Override
-    public MembershipPlanDTO getMembershipPlanById(String id) {
+    public MembershipPlanDTO getMembershipPlanById(Long id) {
         log.info("Retrieving membership plan with id: {}", id);
         MembershipPlan plan = storage.findPlanById(id);
         return MembershipPlanDTO.builder()
@@ -51,6 +52,7 @@ public class MembershipPlanServiceImpl implements MembershipPlanService {
                 .description(plan.getDescription())
                 .price(plan.getPrice())
                 .billingCycleDays(plan.getBillingCycleDays())
+                .perks(plan.getPerks())
                 .build();
     }
 
@@ -64,6 +66,7 @@ public class MembershipPlanServiceImpl implements MembershipPlanService {
                         .description(plan.getDescription())
                         .price(plan.getPrice())
                         .billingCycleDays(plan.getBillingCycleDays())
+                        .perks(plan.getPerks())
                         .build())
                 .toList();
     }

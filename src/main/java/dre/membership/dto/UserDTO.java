@@ -1,13 +1,14 @@
 package dre.membership.dto;
 
 import dre.membership.model.UserRole;
+import dre.membership.model.UserStatus;
 import lombok.Builder;
 
 import java.time.LocalDateTime;
 
 @Builder
 public record UserDTO(
-        String id,
+        Long id,
         String username,
         String email,
         String firstName,
@@ -15,8 +16,9 @@ public record UserDTO(
         String phoneNumber,
         String accessCardId,
         UserRole role,
-        boolean active,
         LocalDateTime createdAt,
-        LocalDateTime updatedAt
+        LocalDateTime updatedAt,
+        String address,
+        UserStatus status
 ) {
 }

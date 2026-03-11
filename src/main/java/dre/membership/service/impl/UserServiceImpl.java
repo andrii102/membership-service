@@ -7,6 +7,7 @@ import dre.membership.dto.auth.RegistrationRequest;
 import dre.membership.exception.EntityNotFound;
 import dre.membership.model.User;
 import dre.membership.model.UserRole;
+import dre.membership.model.UserStatus;
 import dre.membership.repository.InMemoryStorage;
 import dre.membership.service.UserService;
 import lombok.RequiredArgsConstructor;
@@ -16,7 +17,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.UUID;
 
 @Slf4j
 @Service
@@ -30,7 +30,7 @@ public class UserServiceImpl implements UserService {
         log.info("Registering new user");
 
         User user = User.builder()
-                .id(UUID.randomUUID().toString())
+                .id(System.currentTimeMillis())
                 .username(request.username())
                 .firstName(request.firstName())
                 .lastName(request.lastName())
@@ -39,9 +39,10 @@ public class UserServiceImpl implements UserService {
                 .phoneNumber(request.phoneNumber())
                 .accessCardId(request.accessCardId())
                 .role(UserRole.MEMBER)
-                .active(true)
                 .createdAt(LocalDateTime.now())
                 .updatedAt(null)
+                .address(request.address())
+                .status(UserStatus.ACTIVE)
                 .build();
 
         storage.addUser(user);
@@ -82,7 +83,7 @@ public class UserServiceImpl implements UserService {
         try {
             User user = findUserByIdentifier(request.identifier());
 
-            if (!user.isActive()) {
+            if (user.getStatus() != UserStatus.ACTIVE) {
                 log.warn("Authentication failed: User is not active");
                 return null;
             }
@@ -90,7 +91,7 @@ public class UserServiceImpl implements UserService {
             String hashedPassword = hashPassword(request.password());
             if (user.getPassword().equals(hashedPassword)) {
                 log.info("User authenticated successfully");
-                return user.getId();
+                return user.getId().toString(); // Convert Long to String for authentication
             } else {
                 log.warn("Authentication failed: Invalid password");
                 return null;
@@ -112,7 +113,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserDTO getUserById(String id) {
+    public UserDTO getUserById(Long id) {
         try {
             User user = storage.findUserById(id);
             return UserDTO.builder()
@@ -124,9 +125,10 @@ public class UserServiceImpl implements UserService {
                     .phoneNumber(user.getPhoneNumber())
                     .accessCardId(user.getAccessCardId())
                     .role(user.getRole())
-                    .active(user.isActive())
                     .createdAt(user.getCreatedAt())
                     .updatedAt(user.getUpdatedAt())
+                    .address(user.getAddress())
+                    .status(user.getStatus())
                     .build();
         } catch (EntityNotFound e) {
             log.warn("User not found with ID: {}", id);
@@ -146,9 +148,10 @@ public class UserServiceImpl implements UserService {
                         .phoneNumber(user.getPhoneNumber())
                         .accessCardId(user.getAccessCardId())
                         .role(user.getRole())
-                        .active(user.isActive())
                         .createdAt(user.getCreatedAt())
                         .updatedAt(user.getUpdatedAt())
+                        .address(user.getAddress())
+                        .status(user.getStatus())
                         .build())
                 .toList();
     }

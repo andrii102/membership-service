@@ -12,7 +12,7 @@ public interface UserService {
 
     String authenticateUser(LoginRequest request);
 
-    UserDTO getUserById(String id);
+    UserDTO getUserById(Long id);
 
     List<UserDTO> getAllUsers();
 }

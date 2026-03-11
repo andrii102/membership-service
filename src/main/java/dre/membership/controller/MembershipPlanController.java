@@ -32,7 +32,7 @@ public class MembershipPlanController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<MembershipPlanDTO> getMembershipPlanById(@PathVariable String id) {
+    public ResponseEntity<MembershipPlanDTO> getMembershipPlanById(@PathVariable Long id) {
         MembershipPlanDTO responseBody;
         try {
             responseBody = membershipPlanService.getMembershipPlanById(id);

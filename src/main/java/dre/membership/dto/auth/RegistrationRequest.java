@@ -7,6 +7,8 @@ public record RegistrationRequest(
         String firstName,
         String lastName,
         String phoneNumber,
-        String accessCardId
+        String accessCardId,
+        String address,
+        String status
 ) {
 }
