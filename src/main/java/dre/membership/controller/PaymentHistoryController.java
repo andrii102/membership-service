@@ -25,36 +25,4 @@ public class PaymentHistoryController {
     public ResponseEntity<List<PaymentHistoryDTO>> getAll() {
         return ResponseEntity.ok(paymentHistoryService.getAll());
     }
-
-    @GetMapping("/invoices/{invoiceId}")
-    public ResponseEntity<List<PaymentHistoryDTO>> getHistoriesForInvoice(@PathVariable Long invoiceId) {
-        List<PaymentHistoryDTO> histories = paymentHistoryService.getHistoriesForInvoice(invoiceId).stream()
-                .map(history -> PaymentHistoryDTO.builder()
-                        .id(history.getId())
-                        .invoiceId(history.getInvoice().getId())
-                        .userId(history.getUser().getId())
-                        .amountPaid(history.getAmountPaid())
-                        .paymentDate(history.getPaymentDate())
-                        .paymentMethod(history.getPaymentMethod())
-                        .status(history.getStatus())
-                        .build())
-                .toList();
-        return ResponseEntity.ok(histories);
-    }
-
-    @GetMapping("/users/{userId}")
-    public ResponseEntity<List<PaymentHistoryDTO>> getHistoriesForUser(@PathVariable Long userId) {
-        List<PaymentHistoryDTO> histories = paymentHistoryService.getHistoriesForUser(userId).stream()
-                .map(history -> PaymentHistoryDTO.builder()
-                        .id(history.getId())
-                        .invoiceId(history.getInvoice().getId())
-                        .userId(history.getUser().getId())
-                        .amountPaid(history.getAmountPaid())
-                        .paymentDate(history.getPaymentDate())
-                        .paymentMethod(history.getPaymentMethod())
-                        .status(history.getStatus())
-                        .build())
-                .toList();
-        return ResponseEntity.ok(histories);
-    }
 }

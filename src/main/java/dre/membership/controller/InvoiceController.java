@@ -2,7 +2,9 @@ package dre.membership.controller;
 
 import dre.membership.dto.InvoiceDTO;
 import dre.membership.dto.CreateInvoiceRequest;
+import dre.membership.dto.payments.PaymentHistoryDTO;
 import dre.membership.service.InvoiceService;
+import dre.membership.service.PaymentHistoryService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -17,6 +19,7 @@ import java.util.List;
 @RequiredArgsConstructor(onConstructor_ = @Autowired)
 public class InvoiceController {
     private final InvoiceService invoiceService;
+    private final PaymentHistoryService paymentHistoryService;
 
     @GetMapping("/{id}")
     public ResponseEntity<InvoiceDTO> getById(@PathVariable Long id) {
@@ -35,15 +38,25 @@ public class InvoiceController {
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
-    @GetMapping("/user/{userId}")
-    public ResponseEntity<List<InvoiceDTO>> getUserInvoices(@PathVariable Long userId) {
-        List<InvoiceDTO> invoices = invoiceService.getUserInvoices(userId);
-        return ResponseEntity.ok(invoices);
-    }
-
-    @PutMapping("/{id}/cancel")
+    @PostMapping("/{id}/cancel")
     public ResponseEntity<InvoiceDTO> cancelInvoice(@PathVariable("id") Long invoiceId) {
         InvoiceDTO cancelledInvoice = invoiceService.cancelInvoice(invoiceId);
         return ResponseEntity.ok(cancelledInvoice);
+    }
+
+    @GetMapping("/{invoiceId}/payment-history")
+    public ResponseEntity<List<PaymentHistoryDTO>> getInvoicePaymentHistory(@PathVariable Long invoiceId) {
+        List<PaymentHistoryDTO> histories = paymentHistoryService.getHistoriesForInvoice(invoiceId).stream()
+                .map(history -> PaymentHistoryDTO.builder()
+                        .id(history.getId())
+                        .invoiceId(history.getInvoice().getId())
+                        .userId(history.getUser().getId())
+                        .amountPaid(history.getAmountPaid())
+                        .paymentDate(history.getPaymentDate())
+                        .paymentMethod(history.getPaymentMethod())
+                        .status(history.getStatus())
+                        .build())
+                .toList();
+        return ResponseEntity.ok(histories);
     }
 }
