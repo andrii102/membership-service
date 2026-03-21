@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import jakarta.validation.constraints.Positive;
 import java.util.List;
 
 @RestController
@@ -16,7 +17,8 @@ public class PaymentHistoryController {
     private final PaymentHistoryService paymentHistoryService;
 
     @GetMapping("/{id}")
-    public ResponseEntity<PaymentHistoryDTO> getById(@PathVariable Long id) {
+    public ResponseEntity<PaymentHistoryDTO> getById(
+            @PathVariable @Positive(message = "Payment history ID must be a positive number") Long id) {
         PaymentHistoryDTO paymentHistory = paymentHistoryService.getById(id);
         return ResponseEntity.ok(paymentHistory);
     }

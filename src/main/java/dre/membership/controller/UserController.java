@@ -15,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 import java.util.List;
 
 @RestController
@@ -33,7 +34,8 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<UserDTO> getUserById(@PathVariable Long id) {
+    public ResponseEntity<UserDTO> getUserById(
+            @PathVariable @Positive(message = "User ID must be a positive number") Long id) {
         UserDTO user = userService.getUserById(id);
         return ResponseEntity.ok(user);
     }
@@ -45,13 +47,15 @@ public class UserController {
     }
 
     @GetMapping("/{userId}/invoices")
-    public ResponseEntity<List<InvoiceDTO>> getUserInvoices(@PathVariable Long userId) {
+    public ResponseEntity<List<InvoiceDTO>> getUserInvoices(
+            @PathVariable @Positive(message = "User ID must be a positive number") Long userId) {
         List<InvoiceDTO> invoices = invoiceService.getUserInvoices(userId);
         return ResponseEntity.ok(invoices);
     }
 
     @GetMapping("/{userId}/payment-history")
-    public ResponseEntity<List<PaymentHistoryDTO>> getUserPaymentHistory(@PathVariable Long userId) {
+    public ResponseEntity<List<PaymentHistoryDTO>> getUserPaymentHistory(
+            @PathVariable @Positive(message = "User ID must be a positive number") Long userId) {
         List<PaymentHistoryDTO> histories = paymentHistoryService.getHistoriesForUser(userId).stream()
                 .map(history -> PaymentHistoryDTO.builder()
                         .id(history.getId())

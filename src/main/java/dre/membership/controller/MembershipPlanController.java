@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 import java.util.List;
 
 @RestController
@@ -32,7 +33,8 @@ public class MembershipPlanController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<MembershipPlanDTO> getMembershipPlanById(@PathVariable Long id) {
+    public ResponseEntity<MembershipPlanDTO> getMembershipPlanById(
+            @PathVariable @Positive(message = "Membership plan ID must be a positive number") Long id) {
         MembershipPlanDTO responseBody = membershipPlanService.getMembershipPlanById(id);
         return ResponseEntity.ok(responseBody);
     }

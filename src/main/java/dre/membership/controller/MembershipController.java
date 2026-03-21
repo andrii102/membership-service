@@ -11,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 
 @RestController
 @RequestMapping("/memberships")
@@ -26,7 +27,8 @@ public class MembershipController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<MembershipDTO> getMembershipById(@PathVariable Long id) {
+    public ResponseEntity<MembershipDTO> getMembershipById(
+            @PathVariable @Positive(message = "Membership ID must be a positive number") Long id) {
         MembershipDTO membership = membershipService.getMembershipById(id);
         return ResponseEntity.ok(membership);
     }
