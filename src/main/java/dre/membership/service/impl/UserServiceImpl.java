@@ -132,7 +132,7 @@ public class UserServiceImpl implements UserService {
                     .build();
         } catch (EntityNotFound e) {
             log.warn("User not found with ID: {}", id);
-            return null;
+            throw new EntityNotFound("User not found");
         }
     }
 

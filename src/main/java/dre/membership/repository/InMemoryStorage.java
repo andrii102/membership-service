@@ -74,6 +74,12 @@ public class InMemoryStorage {
                 .orElseThrow(() -> new EntityNotFound("Payment history not found"));
     }
 
+    public List<Invoice> findAllInvoicesByUserId(Long userId) {
+        return invoices.stream()
+                .filter(invoice -> invoice.getUser().getId().equals(userId))
+                .toList();
+    }
+
     public void addUser(User user) {
         users.add(user);
     }
@@ -96,6 +102,10 @@ public class InMemoryStorage {
 
     public List<PaymentHistory> getAllPaymentHistories() {
         return paymentHistories;
+    }
+
+    public List<Invoice> getAllInvoices() {
+        return invoices;
     }
 
 }

@@ -5,7 +5,7 @@ import dre.membership.model.PaymentStatus;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-public record CreatePaymentHistoryRequest(
+public record CreatePaymentHistoryDTO(
     Long invoiceId,
     Long userId,
     BigDecimal amountPaid,

@@ -2,7 +2,6 @@ package dre.membership.controller;
 
 import dre.membership.dto.membership.CreateMembershipPlanRequest;
 import dre.membership.dto.membership.MembershipPlanDTO;
-import dre.membership.exception.EntityNotFound;
 import dre.membership.service.MembershipPlanService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,17 +9,18 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import jakarta.validation.Valid;
 import java.util.List;
 
 @RestController
-@RequestMapping("/memberships/plans")
+@RequestMapping("/membership-plans")
 @RequiredArgsConstructor(onConstructor_ = @Autowired)
 public class MembershipPlanController {
 
     private final MembershipPlanService membershipPlanService;
 
     @PostMapping
-    public ResponseEntity<MembershipPlanDTO> createMembershipPlan(@RequestBody CreateMembershipPlanRequest request) {
+    public ResponseEntity<MembershipPlanDTO> createMembershipPlan(@Valid @RequestBody CreateMembershipPlanRequest request) {
         MembershipPlanDTO responseBody = membershipPlanService.createMembershipPlan(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(responseBody);
     }
@@ -33,12 +33,7 @@ public class MembershipPlanController {
 
     @GetMapping("/{id}")
     public ResponseEntity<MembershipPlanDTO> getMembershipPlanById(@PathVariable Long id) {
-        MembershipPlanDTO responseBody;
-        try {
-            responseBody = membershipPlanService.getMembershipPlanById(id);
-        } catch (EntityNotFound e) {
-            return ResponseEntity.notFound().build();
-        }
+        MembershipPlanDTO responseBody = membershipPlanService.getMembershipPlanById(id);
         return ResponseEntity.ok(responseBody);
     }
 }
