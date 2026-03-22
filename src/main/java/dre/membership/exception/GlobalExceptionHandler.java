@@ -26,7 +26,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleMethodArgumentNotValid(MethodArgumentNotValidException ex) {
         ErrorResponse errorResponse = ErrorResponse.builder()
-                .message("Validation failed for the request parameters")
+                .message(ex.getBindingResult().getAllErrors().get(0).getDefaultMessage())
                 .build();
         return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
     }

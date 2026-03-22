@@ -1,23 +1,27 @@
 package dre.membership.controller;
 
-import dre.membership.dto.InvoiceDTO;
 import dre.membership.dto.CreateInvoiceRequest;
+import dre.membership.dto.InvoiceDTO;
 import dre.membership.dto.payments.PaymentHistoryDTO;
 import dre.membership.service.InvoiceService;
 import dre.membership.service.PaymentHistoryService;
-import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
 import java.util.List;
 
 @RestController
 @RequestMapping("/invoices")
-@RequiredArgsConstructor(onConstructor_ = @Autowired)
+@RequiredArgsConstructor
 public class InvoiceController {
     private final InvoiceService invoiceService;
     private final PaymentHistoryService paymentHistoryService;

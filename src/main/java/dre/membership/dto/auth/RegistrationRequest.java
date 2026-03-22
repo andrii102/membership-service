@@ -1,6 +1,9 @@
 package dre.membership.dto.auth;
 
-import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 public record RegistrationRequest(
         @NotBlank(message = "Username cannot be blank")
@@ -28,14 +31,9 @@ public record RegistrationRequest(
         String phoneNumber,
 
         @NotBlank(message = "Access card ID cannot be blank")
-        @Size(min = 5, max = 50, message = "Access card ID must be between 5 and 50 characters")
+        @Size(min = 4, max = 50, message = "Access card ID must be between 4 and 50 characters")
         String accessCardId,
 
-        @NotBlank(message = "Address cannot be blank")
-        @Size(min = 5, max = 200, message = "Address must be between 5 and 200 characters")
-        String address,
-
-        @NotBlank(message = "Status cannot be blank")
-        String status
+        String address
 ) {
 }

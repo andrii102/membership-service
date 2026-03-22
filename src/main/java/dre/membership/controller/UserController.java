@@ -1,26 +1,30 @@
 package dre.membership.controller;
 
-import dre.membership.dto.UserDTO;
 import dre.membership.dto.InvoiceDTO;
+import dre.membership.dto.UserDTO;
 import dre.membership.dto.auth.RegistrationRequest;
 import dre.membership.dto.auth.RegistrationResponse;
 import dre.membership.dto.payments.PaymentHistoryDTO;
-import dre.membership.service.UserService;
 import dre.membership.service.InvoiceService;
 import dre.membership.service.PaymentHistoryService;
-import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-
+import dre.membership.service.UserService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
 import java.util.List;
 
 @RestController
 @RequestMapping("/users")
-@RequiredArgsConstructor(onConstructor_ = @Autowired)
+@RequiredArgsConstructor
 public class UserController {
 
     private final UserService userService;

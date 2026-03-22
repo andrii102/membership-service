@@ -2,35 +2,42 @@ package dre.membership.service.impl;
 
 import dre.membership.dto.UserDTO;
 import dre.membership.dto.auth.LoginRequest;
-import dre.membership.dto.auth.RegistrationResponse;
 import dre.membership.dto.auth.RegistrationRequest;
+import dre.membership.dto.auth.RegistrationResponse;
 import dre.membership.exception.EntityNotFound;
 import dre.membership.model.User;
 import dre.membership.model.UserRole;
 import dre.membership.model.UserStatus;
-import dre.membership.repository.InMemoryStorage;
+import dre.membership.repository.UserRepository;
 import dre.membership.service.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Slf4j
 @Service
-@RequiredArgsConstructor(onConstructor_ = @Autowired)
+@RequiredArgsConstructor
+@Transactional
 public class UserServiceImpl implements UserService {
 
-    private final InMemoryStorage storage;
+    private final UserRepository userRepository;
 
     @Override
     public RegistrationResponse registerUser(RegistrationRequest request) {
-        log.info("Registering new user");
+        log.info("Registering new user with username: {}", request.username());
+
+        if (userRepository.existsByUsername(request.username())) {
+            throw new IllegalArgumentException("Username already exists");
+        }
+        if (userRepository.existsByEmail(request.email())) {
+            throw new IllegalArgumentException("Email already exists");
+        }
 
         User user = User.builder()
-                .id(System.currentTimeMillis())
                 .username(request.username())
                 .firstName(request.firstName())
                 .lastName(request.lastName())
@@ -40,23 +47,23 @@ public class UserServiceImpl implements UserService {
                 .accessCardId(request.accessCardId())
                 .role(UserRole.MEMBER)
                 .createdAt(LocalDateTime.now())
-                .updatedAt(null)
+                .updatedAt(LocalDateTime.now())
                 .address(request.address())
                 .status(UserStatus.ACTIVE)
                 .build();
 
-        storage.addUser(user);
-        log.info("User registered successfully with ID: {}", user.getId());
+        User savedUser = userRepository.save(user);
+        log.info("User registered successfully with ID: {}", savedUser.getId());
 
         return RegistrationResponse.builder()
-                .id(user.getId())
-                .email(user.getEmail())
-                .username(user.getUsername())
-                .firstName(user.getFirstName())
-                .lastName(user.getLastName())
-                .phoneNumber(user.getPhoneNumber())
-                .accessCardId(user.getAccessCardId())
-                .role(user.getRole())
+                .id(savedUser.getId())
+                .email(savedUser.getEmail())
+                .username(savedUser.getUsername())
+                .firstName(savedUser.getFirstName())
+                .lastName(savedUser.getLastName())
+                .phoneNumber(savedUser.getPhoneNumber())
+                .accessCardId(savedUser.getAccessCardId())
+                .role(savedUser.getRole())
                 .build();
     }
 
@@ -104,55 +111,50 @@ public class UserServiceImpl implements UserService {
 
     private User findUserByIdentifier(String identifier) {
         if (identifier.contains("@")) {
-            return storage.findUserByEmail(identifier);
-        } else if (identifier.matches("//d+")) {
-            return storage.findUserByPhoneNumber(identifier);
+            return userRepository.findByEmail(identifier)
+                    .orElseThrow(() -> new EntityNotFound("User not found"));
+        } else if (identifier.matches("\\d+")) {
+            return userRepository.findByPhoneNumber(identifier)
+                    .orElseThrow(() -> new EntityNotFound("User not found"));
         } else {
-            return storage.findUserByUsername(identifier);
+            return userRepository.findByUsername(identifier)
+                    .orElseThrow(() -> new EntityNotFound("User not found"));
         }
     }
 
     @Override
+    @Transactional(readOnly = true)
     public UserDTO getUserById(Long id) {
-        try {
-            User user = storage.findUserById(id);
-            return UserDTO.builder()
-                    .id(user.getId())
-                    .username(user.getUsername())
-                    .firstName(user.getFirstName())
-                    .lastName(user.getLastName())
-                    .email(user.getEmail())
-                    .phoneNumber(user.getPhoneNumber())
-                    .accessCardId(user.getAccessCardId())
-                    .role(user.getRole())
-                    .createdAt(user.getCreatedAt())
-                    .updatedAt(user.getUpdatedAt())
-                    .address(user.getAddress())
-                    .status(user.getStatus())
-                    .build();
-        } catch (EntityNotFound e) {
-            log.warn("User not found with ID: {}", id);
-            throw new EntityNotFound("User not found");
-        }
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> {
+                    log.warn("User not found with ID: {}", id);
+                    return new EntityNotFound("User not found");
+                });
+        return mapToDTO(user);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<UserDTO> getAllUsers() {
-        return storage.getUsers().stream()
-                .map(user -> UserDTO.builder()
-                        .id(user.getId())
-                        .username(user.getUsername())
-                        .firstName(user.getFirstName())
-                        .lastName(user.getLastName())
-                        .email(user.getEmail())
-                        .phoneNumber(user.getPhoneNumber())
-                        .accessCardId(user.getAccessCardId())
-                        .role(user.getRole())
-                        .createdAt(user.getCreatedAt())
-                        .updatedAt(user.getUpdatedAt())
-                        .address(user.getAddress())
-                        .status(user.getStatus())
-                        .build())
+        return userRepository.findAll().stream()
+                .map(this::mapToDTO)
                 .toList();
+    }
+
+    private UserDTO mapToDTO(User user) {
+        return UserDTO.builder()
+                .id(user.getId())
+                .username(user.getUsername())
+                .firstName(user.getFirstName())
+                .lastName(user.getLastName())
+                .email(user.getEmail())
+                .phoneNumber(user.getPhoneNumber())
+                .accessCardId(user.getAccessCardId())
+                .role(user.getRole())
+                .createdAt(user.getCreatedAt())
+                .updatedAt(user.getUpdatedAt())
+                .address(user.getAddress())
+                .status(user.getStatus())
+                .build();
     }
 }
