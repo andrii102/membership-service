@@ -1,7 +1,8 @@
-package dre.membership.dto;
+package dre.membership.dto.payments;
 
 import dre.membership.model.PaymentMethod;
 import dre.membership.model.PaymentStatus;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 

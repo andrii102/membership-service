@@ -7,6 +7,7 @@ public interface MembershipService {
         CreateMembershipResponse createMembership(Long userId, Long planId);
         MembershipDTO getMembershipById(Long membershipId);
         void cancelMembership(Long membershipId);
-        void updateMembershipPlan(Long membershipId, Long newPlanId);
+        MembershipDTO changeMembershipPlan(Long membershipId, Long newPlanId);
         String getMembershipStatus(Long membershipId);
+        void deleteMembership(Long membershipId);
 }

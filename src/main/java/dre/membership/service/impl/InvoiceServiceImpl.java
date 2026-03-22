@@ -1,8 +1,9 @@
 package dre.membership.service.impl;
 
-import dre.membership.dto.CreateInvoiceRequest;
-import dre.membership.dto.CreatePaymentHistoryDTO;
-import dre.membership.dto.InvoiceDTO;
+import dre.membership.dto.payments.CreateInvoiceRequest;
+import dre.membership.dto.payments.CreatePaymentHistoryDTO;
+import dre.membership.dto.payments.InvoiceDTO;
+import dre.membership.dto.payments.UpdateInvoiceRequest;
 import dre.membership.exception.EntityNotFound;
 import dre.membership.model.Invoice;
 import dre.membership.model.InvoiceStatus;
@@ -15,12 +16,13 @@ import dre.membership.service.InvoiceService;
 import dre.membership.service.PaymentHistoryService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -46,11 +48,13 @@ public class InvoiceServiceImpl implements InvoiceService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<InvoiceDTO> getAll() {
+    public Page<InvoiceDTO> getAll(Pageable pageable, Long userId, InvoiceStatus invoiceStatus) {
         log.info("Retrieving all invoices");
-        return invoiceRepository.findAll().stream()
-                .map(this::toDTO)
-                .collect(Collectors.toList());
+
+        pageable = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize());
+
+        return invoiceRepository.findInvoicesByUserIdAndStatus(userId, invoiceStatus, pageable)
+                .map(this::toDTO);
     }
 
     @Override
@@ -98,12 +102,12 @@ public class InvoiceServiceImpl implements InvoiceService {
         Invoice savedInvoice = invoiceRepository.save(invoice);
 
         paymentHistoryService.create(new CreatePaymentHistoryDTO(
-            invoice.getId(),
-            invoice.getUser().getId(),
-            invoice.getTotalAmount(),
-            invoice.getPaidDate(),
-            null,
-            null
+                invoice.getId(),
+                invoice.getUser().getId(),
+                invoice.getTotalAmount(),
+                invoice.getPaidDate(),
+                null,   // To be filled by the payment gateway response
+                null    // To be filled by the payment gateway response
         ));
 
         log.info("Payment processed successfully for invoice ID: {}", invoiceId);
@@ -128,10 +132,52 @@ public class InvoiceServiceImpl implements InvoiceService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<InvoiceDTO> getUserInvoices(Long userId) {
+    public Page<InvoiceDTO> getUserInvoices(Long userId, Pageable pageable) {
         log.info("Retrieving invoices for user ID: {}", userId);
-        List<Invoice> invoices = invoiceRepository.findByUserId(userId);
-        return invoices.stream().map(this::toDTO).toList();
+        return invoiceRepository.findByUserId(userId, pageable)
+                .map(this::toDTO);
+    }
+
+    @Override
+    public InvoiceDTO updateInvoice(Long invoiceId, UpdateInvoiceRequest request) {
+        log.info("Updating invoice with ID: {}", invoiceId);
+        Invoice invoice = invoiceRepository.findById(invoiceId)
+                .orElseThrow(() -> new EntityNotFound("Invoice not found"));
+
+        if (invoice.getStatus() == InvoiceStatus.PAID || invoice.getStatus() == InvoiceStatus.CANCELED) {
+            throw new IllegalStateException("Cannot update a paid or cancelled invoice");
+        }
+
+        Membership membership = membershipRepository.findById(request.membershipId())
+                .orElseThrow(() -> new EntityNotFound("Membership not found"));
+        User user = userRepository.findById(request.userId())
+                .orElseThrow(() -> new EntityNotFound("User not found"));
+
+        invoice.setMembership(membership);
+        invoice.setUser(user);
+        invoice.setDiscount(request.discount());
+        invoice.setSubTotal(request.subTotal());
+        invoice.setTotalAmount(request.subTotal().subtract(request.discount()));
+        invoice.setDueDate(request.dueDate());
+        invoice.setDescription(request.description());
+
+        Invoice updatedInvoice = invoiceRepository.save(invoice);
+        log.info("Invoice updated successfully with ID: {}", invoiceId);
+        return toDTO(updatedInvoice);
+    }
+
+    @Override
+    public void deleteInvoice(Long invoiceId) {
+        log.info("Deleting invoice with ID: {}", invoiceId);
+        Invoice invoice = invoiceRepository.findById(invoiceId)
+                .orElseThrow(() -> new EntityNotFound("Invoice not found"));
+
+        if (invoice.getStatus() == InvoiceStatus.PAID) {
+            throw new IllegalStateException("Cannot delete a paid invoice");
+        }
+
+        invoiceRepository.deleteById(invoiceId);
+        log.info("Invoice deleted successfully with ID: {}", invoiceId);
     }
 
     private InvoiceDTO toDTO(Invoice invoice) {

@@ -1,6 +1,6 @@
 package dre.membership.service.impl;
 
-import dre.membership.dto.CreatePaymentHistoryDTO;
+import dre.membership.dto.payments.CreatePaymentHistoryDTO;
 import dre.membership.dto.payments.PaymentHistoryDTO;
 import dre.membership.exception.EntityNotFound;
 import dre.membership.model.Invoice;
@@ -12,6 +12,8 @@ import dre.membership.repository.UserRepository;
 import dre.membership.service.PaymentHistoryService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,11 +43,26 @@ public class PaymentHistoryServiceImpl implements PaymentHistoryService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<PaymentHistoryDTO> getAll() {
+    public Page<PaymentHistoryDTO> getAll(Pageable pageable) {
         log.info("Retrieving all payment histories");
-        return paymentHistoryRepository.findAll().stream()
-                .map(this::mapToDTO)
-                .toList();
+        return paymentHistoryRepository.findAll(pageable)
+                .map(this::mapToDTO);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<PaymentHistoryDTO> getHistoriesForInvoice(Long invoiceId, Pageable pageable) {
+        log.info("Retrieving payment histories for invoice ID: {}", invoiceId);
+        return paymentHistoryRepository.findByInvoiceId(invoiceId, pageable)
+                .map(this::mapToDTO);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<PaymentHistoryDTO> getHistoriesForUser(Long userId, Pageable pageable) {
+        log.info("Retrieving payment histories for user ID: {}", userId);
+        return paymentHistoryRepository.findByUserId(userId, pageable)
+                .map(this::mapToDTO);
     }
 
     @Override
@@ -84,6 +101,17 @@ public class PaymentHistoryServiceImpl implements PaymentHistoryService {
         log.info("Payment history created successfully with ID: {}", savedPaymentHistory.getId());
 
         return mapToDTO(savedPaymentHistory);
+    }
+
+    @Override
+    public void deletePaymentHistory(Long id) {
+        log.info("Deleting payment history with ID: {}", id);
+        if (!paymentHistoryRepository.existsById(id)) {
+            log.warn("Payment history not found with ID: {}", id);
+            throw new EntityNotFound("Payment history not found");
+        }
+        paymentHistoryRepository.deleteById(id);
+        log.info("Payment history deleted successfully with ID: {}", id);
     }
 
     private PaymentHistoryDTO mapToDTO(PaymentHistory paymentHistory) {

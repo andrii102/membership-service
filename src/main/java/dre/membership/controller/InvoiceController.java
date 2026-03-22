@@ -1,23 +1,32 @@
 package dre.membership.controller;
 
-import dre.membership.dto.CreateInvoiceRequest;
-import dre.membership.dto.InvoiceDTO;
+import dre.membership.dto.PaginatedResponse;
+import dre.membership.dto.payments.CreateInvoiceRequest;
+import dre.membership.dto.payments.InvoiceDTO;
 import dre.membership.dto.payments.PaymentHistoryDTO;
+import dre.membership.dto.payments.UpdateInvoiceRequest;
+import dre.membership.model.InvoiceStatus;
 import dre.membership.service.InvoiceService;
 import dre.membership.service.PaymentHistoryService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/invoices")
@@ -34,8 +43,28 @@ public class InvoiceController {
     }
 
     @GetMapping
-    public ResponseEntity<List<InvoiceDTO>> getAll() {
-        return ResponseEntity.ok(invoiceService.getAll());
+    public ResponseEntity<PaginatedResponse<InvoiceDTO>> getAll(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) Long userId,
+            @RequestParam(required = false) InvoiceStatus invoiceStatus,
+            @RequestParam(defaultValue = "createdDate") String sortBy,
+            @RequestParam(defaultValue = "ASC") String sortOrder) {
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                sortOrder.equalsIgnoreCase("ASC") ? Sort.Direction.ASC : Sort.Direction.DESC,
+                sortBy);
+        Page<InvoiceDTO> invoicePage = invoiceService.getAll(pageable, userId, invoiceStatus);
+        PaginatedResponse<InvoiceDTO> response = PaginatedResponse.<InvoiceDTO>builder()
+                .content(invoicePage.getContent())
+                .pageNumber(invoicePage.getNumber())
+                .pageSize(invoicePage.getSize())
+                .totalElements(invoicePage.getTotalElements())
+                .totalPages(invoicePage.getTotalPages())
+                .last(invoicePage.isLast())
+                .build();
+        return ResponseEntity.ok(response);
     }
 
     @PostMapping
@@ -44,7 +73,7 @@ public class InvoiceController {
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
-    @PostMapping("/{id}/cancel")
+    @PatchMapping("/{id}/cancel")
     public ResponseEntity<InvoiceDTO> cancelInvoice(
             @PathVariable("id") @Positive(message = "Invoice ID must be a positive number") Long invoiceId) {
         InvoiceDTO cancelledInvoice = invoiceService.cancelInvoice(invoiceId);
@@ -52,19 +81,34 @@ public class InvoiceController {
     }
 
     @GetMapping("/{invoiceId}/payment-history")
-    public ResponseEntity<List<PaymentHistoryDTO>> getInvoicePaymentHistory(
-            @PathVariable @Positive(message = "Invoice ID must be a positive number") Long invoiceId) {
-        List<PaymentHistoryDTO> histories = paymentHistoryService.getHistoriesForInvoice(invoiceId).stream()
-                .map(history -> PaymentHistoryDTO.builder()
-                        .id(history.getId())
-                        .invoiceId(history.getInvoice().getId())
-                        .userId(history.getUser().getId())
-                        .amountPaid(history.getAmountPaid())
-                        .paymentDate(history.getPaymentDate())
-                        .paymentMethod(history.getPaymentMethod())
-                        .status(history.getStatus())
-                        .build())
-                .toList();
-        return ResponseEntity.ok(histories);
+    public ResponseEntity<PaginatedResponse<PaymentHistoryDTO>> getInvoicePaymentHistory(
+            @PathVariable @Positive(message = "Invoice ID must be a positive number") Long invoiceId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        Page<PaymentHistoryDTO> historyPage = paymentHistoryService.getHistoriesForInvoice(invoiceId, PageRequest.of(page, size));
+        PaginatedResponse<PaymentHistoryDTO> response = PaginatedResponse.<PaymentHistoryDTO>builder()
+                .content(historyPage.getContent())
+                .pageNumber(historyPage.getNumber())
+                .pageSize(historyPage.getSize())
+                .totalElements(historyPage.getTotalElements())
+                .totalPages(historyPage.getTotalPages())
+                .last(historyPage.isLast())
+                .build();
+        return ResponseEntity.ok(response);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<InvoiceDTO> updateInvoice(
+            @PathVariable @Positive(message = "Invoice ID must be a positive number") Long id,
+            @Valid @RequestBody UpdateInvoiceRequest request) {
+        InvoiceDTO updatedInvoice = invoiceService.updateInvoice(id, request);
+        return ResponseEntity.ok(updatedInvoice);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteInvoice(
+            @PathVariable @Positive(message = "Invoice ID must be a positive number") Long id) {
+        invoiceService.deleteInvoice(id);
+        return ResponseEntity.noContent().build();
     }
 }

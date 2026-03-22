@@ -1,4 +1,4 @@
-package dre.membership.dto;
+package dre.membership.dto.payments;
 
 import dre.membership.model.InvoiceStatus;
 import lombok.Builder;

@@ -2,13 +2,18 @@ package dre.membership.service;
 
 import dre.membership.dto.membership.CreateMembershipPlanRequest;
 import dre.membership.dto.membership.MembershipPlanDTO;
-
-import java.util.List;
+import dre.membership.dto.membership.UpdateMembershipPlanRequest;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 public interface MembershipPlanService {
     MembershipPlanDTO createMembershipPlan(CreateMembershipPlanRequest request);
 
     MembershipPlanDTO getMembershipPlanById(Long id);
 
-    List<MembershipPlanDTO> getAllMembershipPlans();
+    Page<MembershipPlanDTO> getAllMembershipPlans(Pageable pageable);
+
+    MembershipPlanDTO updateMembershipPlan(Long id, UpdateMembershipPlanRequest request);
+
+    void deleteMembershipPlan(Long id);
 }

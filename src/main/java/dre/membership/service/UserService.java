@@ -1,11 +1,11 @@
 package dre.membership.service;
 
-import dre.membership.dto.auth.LoginRequest;
 import dre.membership.dto.UserDTO;
-import dre.membership.dto.auth.RegistrationResponse;
+import dre.membership.dto.auth.LoginRequest;
 import dre.membership.dto.auth.RegistrationRequest;
-
-import java.util.List;
+import dre.membership.dto.auth.RegistrationResponse;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 public interface UserService {
     RegistrationResponse registerUser(RegistrationRequest request);
@@ -14,5 +14,9 @@ public interface UserService {
 
     UserDTO getUserById(Long id);
 
-    List<UserDTO> getAllUsers();
+    Page<UserDTO> getAllUsers(Pageable pageable);
+
+    UserDTO updateUser(Long id, UserDTO userDTO);
+
+    void deleteUser(Long id);
 }

@@ -87,7 +87,15 @@ public class MembershipServiceImpl implements MembershipService {
     }
 
     @Override
-    public void updateMembershipPlan(Long membershipId, Long newPlanId) {
+    @Transactional(readOnly = true)
+    public String getMembershipStatus(Long membershipId) {
+        Membership membership = membershipRepository.findById(membershipId)
+                .orElseThrow(() -> new EntityNotFound("Membership not found"));
+        return membership.getStatus().name();
+    }
+
+    @Override
+    public MembershipDTO changeMembershipPlan(Long membershipId, Long newPlanId) {
         log.info("Updating membership {} with new plan {}", membershipId, newPlanId);
         Membership membership = membershipRepository.findById(membershipId)
                 .orElseThrow(() -> new EntityNotFound("Membership not found"));
@@ -96,23 +104,27 @@ public class MembershipServiceImpl implements MembershipService {
                 .orElseThrow(() -> new EntityNotFound("Membership plan not found"));
 
         membership.setPlan(newPlan);
-        membershipRepository.save(membership);
+        Membership updatedMembership = membershipRepository.save(membership);
         log.info("Membership plan updated successfully");
+        return mapToDTO(updatedMembership);
     }
 
     @Override
-    @Transactional(readOnly = true)
-    public String getMembershipStatus(Long membershipId) {
-        Membership membership = membershipRepository.findById(membershipId)
-                .orElseThrow(() -> new EntityNotFound("Membership not found"));
-        return membership.getStatus().name();
+    public void deleteMembership(Long membershipId) {
+        log.info("Deleting membership with ID: {}", membershipId);
+        if (!membershipRepository.existsById(membershipId)) {
+            log.warn("Membership not found with ID: {}", membershipId);
+            throw new EntityNotFound("Membership not found");
+        }
+        membershipRepository.deleteById(membershipId);
+        log.info("Membership deleted successfully with ID: {}", membershipId);
     }
 
     private MembershipDTO mapToDTO(Membership membership) {
         return MembershipDTO.builder()
                 .id(membership.getId())
-                .user(membership.getUser())
-                .plan(membership.getPlan())
+                .userId(membership.getUser().getId())
+                .membershipPlanId(membership.getPlan().getId())
                 .status(membership.getStatus())
                 .startDate(membership.getStartDate())
                 .endDate(membership.getEndDate())

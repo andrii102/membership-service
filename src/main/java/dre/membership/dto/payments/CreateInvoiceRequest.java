@@ -1,7 +1,11 @@
-package dre.membership.dto;
+package dre.membership.dto.payments;
 
 import dre.membership.model.InvoiceStatus;
-import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 

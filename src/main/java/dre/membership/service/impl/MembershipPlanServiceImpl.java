@@ -2,16 +2,17 @@ package dre.membership.service.impl;
 
 import dre.membership.dto.membership.CreateMembershipPlanRequest;
 import dre.membership.dto.membership.MembershipPlanDTO;
+import dre.membership.dto.membership.UpdateMembershipPlanRequest;
 import dre.membership.exception.EntityNotFound;
 import dre.membership.model.MembershipPlan;
 import dre.membership.repository.MembershipPlanRepository;
 import dre.membership.service.MembershipPlanService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Slf4j
 @Service
@@ -57,11 +58,49 @@ public class MembershipPlanServiceImpl implements MembershipPlanService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<MembershipPlanDTO> getAllMembershipPlans() {
+    public Page<MembershipPlanDTO> getAllMembershipPlans(Pageable pageable) {
         log.info("Retrieving all membership plans");
-        return planRepository.findAll().stream()
-                .map(this::mapToDTO)
-                .toList();
+        return planRepository.findAll(pageable)
+                .map(this::mapToDTO);
+    }
+
+    @Override
+    public MembershipPlanDTO updateMembershipPlan(Long id, UpdateMembershipPlanRequest request) {
+        log.info("Updating membership plan with ID: {}", id);
+        MembershipPlan plan = planRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFound("Membership plan not found"));
+
+        if (request.name() != null && !request.name().equals(plan.getName())) {
+            if (planRepository.existsByName(request.name())) {
+                throw new IllegalArgumentException("Membership plan with this name already exists");
+            }
+            plan.setName(request.name());
+        }
+        if (request.description() != null) {
+            plan.setDescription(request.description());
+        }
+        if (request.price() != null) {
+            plan.setPrice(request.price());
+        }
+        if (request.perks() != null) {
+            plan.setPerks(request.perks());
+        }
+        plan.setBillingCycleDays(request.billingCycleDays());
+
+        MembershipPlan updatedPlan = planRepository.save(plan);
+        log.info("Membership plan updated successfully with ID: {}", id);
+        return mapToDTO(updatedPlan);
+    }
+
+    @Override
+    public void deleteMembershipPlan(Long id) {
+        log.info("Deleting membership plan with ID: {}", id);
+        if (!planRepository.existsById(id)) {
+            log.warn("Membership plan not found with ID: {}", id);
+            throw new EntityNotFound("Membership plan not found");
+        }
+        planRepository.deleteById(id);
+        log.info("Membership plan deleted successfully with ID: {}", id);
     }
 
     private MembershipPlanDTO mapToDTO(MembershipPlan plan) {

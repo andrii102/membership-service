@@ -5,6 +5,7 @@ import dre.membership.dto.auth.LoginRequest;
 import dre.membership.dto.auth.RegistrationRequest;
 import dre.membership.dto.auth.RegistrationResponse;
 import dre.membership.exception.EntityNotFound;
+import dre.membership.exception.UserAlreadyExistsException;
 import dre.membership.model.User;
 import dre.membership.model.UserRole;
 import dre.membership.model.UserStatus;
@@ -12,11 +13,12 @@ import dre.membership.repository.UserRepository;
 import dre.membership.service.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 @Slf4j
 @Service
@@ -31,10 +33,10 @@ public class UserServiceImpl implements UserService {
         log.info("Registering new user with username: {}", request.username());
 
         if (userRepository.existsByUsername(request.username())) {
-            throw new IllegalArgumentException("Username already exists");
+            throw new UserAlreadyExistsException("Username is already taken");
         }
         if (userRepository.existsByEmail(request.email())) {
-            throw new IllegalArgumentException("Email already exists");
+            throw new UserAlreadyExistsException("Email is already in use");
         }
 
         User user = User.builder()
@@ -135,10 +137,70 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<UserDTO> getAllUsers() {
-        return userRepository.findAll().stream()
-                .map(this::mapToDTO)
-                .toList();
+    public Page<UserDTO> getAllUsers(Pageable pageable) {
+        return userRepository.findAll(pageable)
+                .map(this::mapToDTO);
+    }
+
+    @Override
+    public UserDTO updateUser(Long id, UserDTO userDTO) {
+        log.info("Updating user with ID: {}", id);
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> {
+                    log.warn("User not found with ID: {}", id);
+                    return new EntityNotFound("User not found");
+                });
+
+        if (userDTO.username() != null) {
+            usernameExist(userDTO.username());  // Check if the new username is already taken
+            user.setUsername(userDTO.username());
+        }
+        if (userDTO.firstName() != null) {
+            user.setFirstName(userDTO.firstName());
+        }
+        if (userDTO.lastName() != null) {
+            user.setLastName(userDTO.lastName());
+        }
+        if (userDTO.email() != null && !userDTO.email().equals(user.getEmail())) {
+            if (userRepository.existsByEmail(userDTO.email())) {
+                throw new IllegalArgumentException("Email already exists");
+            }
+            user.setEmail(userDTO.email());
+        }
+        if (userDTO.phoneNumber() != null) {
+            user.setPhoneNumber(userDTO.phoneNumber());
+        }
+        if (userDTO.accessCardId() != null) {
+            user.setAccessCardId(userDTO.accessCardId());
+        }
+        if (userDTO.address() != null) {
+            user.setAddress(userDTO.address());
+        }
+        if (userDTO.status() != null) {
+            user.setStatus(userDTO.status());
+        }
+
+        user.setUpdatedAt(LocalDateTime.now());
+        User updatedUser = userRepository.save(user);
+        log.info("User updated successfully with ID: {}", id);
+        return mapToDTO(updatedUser);
+    }
+
+    @Override
+    public void deleteUser(Long id) {
+        log.info("Deleting user with ID: {}", id);
+        if (!userRepository.existsById(id)) {
+            log.warn("User not found with ID: {}", id);
+            throw new EntityNotFound("User not found");
+        }
+        userRepository.deleteById(id);
+        log.info("User deleted successfully with ID: {}", id);
+    }
+
+    private void usernameExist(String username) {
+        if (userRepository.existsByUsername(username)) {
+            throw new UserAlreadyExistsException("Username is already in use");
+        }
     }
 
     private UserDTO mapToDTO(User user) {
