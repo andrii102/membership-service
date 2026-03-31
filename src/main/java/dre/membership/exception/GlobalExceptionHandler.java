@@ -34,6 +34,18 @@ public class GlobalExceptionHandler {
         return buildErrorResponse(HttpStatus.CONFLICT, ex.getLocalizedMessage(), request);
     }
 
+    @ExceptionHandler(InvoiceAlreadyPaidException.class)
+    public ResponseEntity<ErrorResponse> handleUserAlreadyExists(InvoiceAlreadyPaidException ex, WebRequest request) {
+        return buildErrorResponse(HttpStatus.CONFLICT, ex.getLocalizedMessage(), request);
+    }
+
+    @ExceptionHandler(InvoiceCanceledExceptinon.class)
+    public ResponseEntity<ErrorResponse> handleUserAlreadyExists(InvoiceCanceledExceptinon ex, WebRequest request) {
+        return buildErrorResponse(HttpStatus.CONFLICT, ex.getLocalizedMessage(), request);
+    }
+
+
+
     /**
      * Handle generic exceptions - Return 500 status
      */

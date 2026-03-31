@@ -105,6 +105,13 @@ public class InvoiceController {
         return ResponseEntity.ok(updatedInvoice);
     }
 
+    @PostMapping("/{id}/pay")
+    public ResponseEntity<InvoiceDTO> payInvoice(
+            @PathVariable @Positive(message = "Invoice ID must be a positive number") Long id) {
+        InvoiceDTO paidInvoice = invoiceService.payInvoice(id);
+        return ResponseEntity.ok(paidInvoice);
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteInvoice(
             @PathVariable @Positive(message = "Invoice ID must be a positive number") Long id) {

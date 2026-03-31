@@ -5,9 +5,13 @@ import dre.membership.dto.payments.CreatePaymentHistoryDTO;
 import dre.membership.dto.payments.InvoiceDTO;
 import dre.membership.dto.payments.UpdateInvoiceRequest;
 import dre.membership.exception.EntityNotFound;
+import dre.membership.exception.InvoiceAlreadyPaidException;
+import dre.membership.exception.InvoiceCanceledExceptinon;
 import dre.membership.model.Invoice;
 import dre.membership.model.InvoiceStatus;
 import dre.membership.model.Membership;
+import dre.membership.model.PaymentMethod;
+import dre.membership.model.PaymentStatus;
 import dre.membership.model.User;
 import dre.membership.repository.InvoiceRepository;
 import dre.membership.repository.MembershipRepository;
@@ -91,10 +95,10 @@ public class InvoiceServiceImpl implements InvoiceService {
                 .orElseThrow(() -> new EntityNotFound("Invoice not found"));
 
         if (invoice.getStatus() == InvoiceStatus.PAID) {
-            throw new IllegalStateException("Invoice is already paid.");
+            throw new InvoiceAlreadyPaidException("Invoice is already paid.");
         }
         if (invoice.getStatus() == InvoiceStatus.CANCELED) {
-            throw new IllegalStateException("Cannot pay a cancelled invoice.");
+            throw new InvoiceCanceledExceptinon("Cannot pay a cancelled invoice.");
         }
 
         invoice.setStatus(InvoiceStatus.PAID);
@@ -106,8 +110,8 @@ public class InvoiceServiceImpl implements InvoiceService {
                 invoice.getUser().getId(),
                 invoice.getTotalAmount(),
                 invoice.getPaidDate(),
-                null,   // To be filled by the payment gateway response
-                null    // To be filled by the payment gateway response
+                PaymentMethod.CASH,   // To be filled by the payment gateway response
+                PaymentStatus.COMPLETED    // To be filled by the payment gateway response
         ));
 
         log.info("Payment processed successfully for invoice ID: {}", invoiceId);
